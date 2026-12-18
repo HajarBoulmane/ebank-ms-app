@@ -3,10 +3,13 @@ package ma.enset.creditservice.services;
 import lombok.AllArgsConstructor;
 import ma.enset.creditservice.dtos.CreditRequestDTO;
 import ma.enset.creditservice.dtos.CreditResponseDTO;
+import ma.enset.creditservice.dtos.DecisionRequestDTO;
 import ma.enset.creditservice.entities.Credit;
 import ma.enset.creditservice.enums.Channel;
 import ma.enset.creditservice.enums.CreditStatus;
+import ma.enset.creditservice.exceptions.CreditAlreadyProcessedException;
 import ma.enset.creditservice.exceptions.CreditNotFoundException;
+import ma.enset.creditservice.exceptions.InvalidDecisionException;
 import ma.enset.creditservice.mappers.CreditMapper;
 import ma.enset.creditservice.repositories.CreditRepository;
 import org.springframework.stereotype.Service;
@@ -51,5 +54,32 @@ public class CreditServiceImpl implements CreditService {
         return creditRepository.findAll().stream()
                 .map(creditMapper::fromEntity)
                 .toList();
+    }
+
+    @Override
+    public List<CreditResponseDTO> getByCustomer(String customerId) {
+        return creditRepository.findByCustomerIdOrderByCreatedAtDesc(customerId).stream()
+                .map(creditMapper::fromEntity)
+                .toList();
+    }
+
+    @Override
+    public CreditResponseDTO decide(String reference, DecisionRequestDTO decisionRequestDTO) {
+        if (decisionRequestDTO.getDecision() != CreditStatus.ACCEPTED
+                && decisionRequestDTO.getDecision() != CreditStatus.REFUSED) {
+            throw new InvalidDecisionException();
+        }
+        Credit credit = creditRepository.findByReference(reference)
+                .orElseThrow(() -> new CreditNotFoundException(reference));
+        // Une demande traitée conserve sa décision
+        if (credit.getStatus() != CreditStatus.PENDING) {
+            throw new CreditAlreadyProcessedException(reference);
+        }
+        credit.setStatus(decisionRequestDTO.getDecision());
+        credit.setDecisionReason(decisionRequestDTO.getReason());
+        credit.setDecidedBy(decisionRequestDTO.getDecidedBy());
+        credit.setDecidedAt(Instant.now());
+        Credit saved = creditRepository.save(credit);
+        return creditMapper.fromEntity(saved);
     }
 }
