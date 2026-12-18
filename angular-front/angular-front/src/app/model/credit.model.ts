@@ -27,3 +27,12 @@ export interface AppNotification {
   createdAt?: string;
   seen: boolean;
 }
+
+export interface DashboardResponse {
+  total: number;
+  pending: number;
+  accepted: number;
+  refused: number;
+  averageDecisionDelayMinutes: number | null;
+  byChannel: Record<string, number>;
+}

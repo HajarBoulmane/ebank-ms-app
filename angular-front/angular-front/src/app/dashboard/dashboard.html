@@ -1,0 +1,76 @@
+<div class="container py-4">
+  <h4 class="mb-3"><i class="bi bi-speedometer2 me-2"></i>Tableau de bord</h4>
+
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label">Déposées du</label>
+          <input type="date" class="form-control" [(ngModel)]="from" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">au</label>
+          <input type="date" class="form-control" [(ngModel)]="to" />
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+          <button class="btn btn-primary" (click)="load()">Appliquer</button>
+          <button class="btn btn-outline-secondary" (click)="reset()">Réinitialiser</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  @if (data(); as d) {
+    <div class="row g-3 mb-3">
+      <div class="col-md-3">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body">
+            <div class="text-muted small">En attente</div>
+            <div class="display-6 fw-semibold text-warning">{{ d.pending }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body">
+            <div class="text-muted small">Acceptées</div>
+            <div class="display-6 fw-semibold text-success">{{ d.accepted }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body">
+            <div class="text-muted small">Refusées</div>
+            <div class="display-6 fw-semibold text-danger">{{ d.refused }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body">
+            <div class="text-muted small">Délai moyen de décision</div>
+            <div class="display-6 fw-semibold text-primary">{{ formatDelay(d.averageDecisionDelayMinutes) }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+      <div class="card-body d-flex flex-wrap align-items-center gap-3">
+        <span><strong>{{ d.total }}</strong> demande(s) sur la période</span>
+        <span class="text-muted">|</span>
+        <span class="text-muted">Par canal :</span>
+        @for (c of channels(); track c[0]) {
+          <span class="badge text-bg-light border">{{ c[0] }} : {{ c[1] }}</span>
+        } @empty {
+          <span class="text-muted">—</span>
+        }
+      </div>
+    </div>
+  }
+</div>

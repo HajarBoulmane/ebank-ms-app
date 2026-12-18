@@ -1,0 +1,98 @@
+<div class="container py-4">
+  <h4 class="mb-3"><i class="bi bi-person-check me-2"></i>Demandes de crédit</h4>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+  @if (success()) {
+    <div class="alert alert-success">{{ success() }}</div>
+  }
+
+  @if (selected(); as c) {
+    <div class="card shadow-sm border-0 border-start border-primary border-4 mb-4">
+      <div class="card-body">
+        <h6>Traiter la demande <code>{{ c.reference }}</code></h6>
+        <p class="text-muted">
+          Client {{ c.customerId }} · {{ c.amount | number: '1.2-2' }} MAD sur {{ c.durationMonths }} mois ·
+          canal {{ c.channel }}
+        </p>
+        <div class="mb-3">
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="decision" id="dAcc" value="ACCEPTED" [(ngModel)]="decision" />
+            <label class="form-check-label" for="dAcc">Accepter</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="decision" id="dRef" value="REFUSED" [(ngModel)]="decision" />
+            <label class="form-check-label" for="dRef">Refuser</label>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Motif (obligatoire)</label>
+          <textarea class="form-control" rows="2" [(ngModel)]="reason"></textarea>
+        </div>
+        <button class="btn btn-outline-secondary me-2" (click)="cancel()">Annuler</button>
+        <button class="btn btn-primary" [disabled]="!canSubmit || sending()" (click)="submit()">
+          @if (sending()) {
+            <span class="spinner-border spinner-border-sm me-1"></span>
+          }
+          Valider la décision
+        </button>
+      </div>
+    </div>
+  }
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="btn-group">
+      @for (f of filters; track f.value) {
+        <button class="btn btn-sm" [class]="filter() === f.value ? 'btn-primary' : 'btn-outline-primary'"
+                (click)="filter.set(f.value)">{{ f.label }}</button>
+      }
+    </div>
+    <button class="btn btn-sm btn-outline-primary" (click)="load()">
+      <i class="bi bi-arrow-clockwise me-1"></i>Actualiser
+    </button>
+  </div>
+
+  <div class="card shadow-sm border-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Référence</th>
+            <th>Client</th>
+            <th class="text-end">Montant</th>
+            <th>Durée</th>
+            <th>Statut</th>
+            <th>Canal</th>
+            <th>Déposée le</th>
+            <th>Motif</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of shown(); track c.reference) {
+            <tr>
+              <td><code>{{ c.reference }}</code></td>
+              <td>{{ c.customerId }}</td>
+              <td class="text-end fw-semibold">{{ c.amount | number: '1.2-2' }} MAD</td>
+              <td>{{ c.durationMonths }} mois</td>
+              <td><span class="badge rounded-pill" [class]="statusClass(c.status)">{{ statusLabel(c.status) }}</span></td>
+              <td>{{ c.channel }}</td>
+            <td class="text-muted">{{ c.createdAt | date: 'dd MMM yyyy, HH:mm' }}</td>
+            <td class="text-muted">{{ c.decisionReason }}</td>
+              <td class="text-end">
+                @if (c.status === 'PENDING') {
+                  <button class="btn btn-sm btn-primary" (click)="open(c)">Traiter</button>
+                } @else {
+                  <span class="text-muted small">Traitée</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="9" class="text-center text-muted py-3">Aucune demande</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
