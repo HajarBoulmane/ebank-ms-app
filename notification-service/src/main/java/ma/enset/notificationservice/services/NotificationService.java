@@ -57,9 +57,12 @@ public class NotificationService {
         return notificationRepository.findByCustomerIdOrderByCreatedAtDesc(customerId);
     }
 
-    public Notification markSeen(String id) {
+    public Notification markSeen(String id, String customerId) {
         Notification n = notificationRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Notification introuvable"));
+        if (!customerId.equals(n.getCustomerId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cette notification ne vous appartient pas");
+        }
         n.setSeen(true);
         return n;
     }

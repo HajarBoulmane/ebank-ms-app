@@ -17,7 +17,6 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 public class CreditRequestDTO {
     // TODO (step Keycloak) : supprimé, le client viendra du token JWT
-    @NotBlank
     private String customerId;
     @NotNull
     @Positive
