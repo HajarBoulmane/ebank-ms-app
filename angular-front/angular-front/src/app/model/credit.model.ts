@@ -36,3 +36,13 @@ export interface DashboardResponse {
   averageDecisionDelayMinutes: number | null;
   byChannel: Record<string, number>;
 }
+
+export interface LinkCode {
+  code: string;
+  expiresAt: string;
+}
+
+export interface LinkStatus {
+  linked: boolean;
+  linkedAt?: string;
+}

@@ -6,3 +6,10 @@ token() {
        http://localhost:8080/realms/ebank/protocol/openid-connect/token \
   | python3 -c "import sys,json; print(json.load(sys.stdin)['access_token'])"
 }
+
+# Token du compte de service du chatbot (rôle BOT) :  BOT=$(bot_token)
+bot_token() {
+  curl -s -d "grant_type=client_credentials" -d "client_id=ebank-bot" -d "client_secret=ebank-bot-secret" \
+       http://localhost:8080/realms/ebank/protocol/openid-connect/token \
+  | python3 -c "import sys,json; print(json.load(sys.stdin)['access_token'])"
+}

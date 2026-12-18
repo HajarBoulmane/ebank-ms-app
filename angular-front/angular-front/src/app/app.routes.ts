@@ -4,6 +4,7 @@ import { Accounts } from './accounts/accounts';
 import { Bot } from './bot/bot';
 import { Credits } from './credits/credits';
 import { Notifications } from './notifications/notifications';
+import { Telegram } from './telegram/telegram';
 import { Advisor } from './advisor/advisor';
 import { Dashboard } from './dashboard/dashboard';
 import { AuthService } from './services/auth';
@@ -16,6 +17,7 @@ export const routes: Routes = [
   { path: 'bot', component: Bot },
   { path: 'credits', component: Credits, canActivate: [roleGuard('CLIENT')] },
   { path: 'notifications', component: Notifications, canActivate: [roleGuard('CLIENT')] },
+  { path: 'telegram', component: Telegram, canActivate: [roleGuard('CLIENT')] },
   { path: 'advisor', component: Advisor, canActivate: [roleGuard('ADVISOR')] },
   { path: 'dashboard', component: Dashboard, canActivate: [roleGuard('ADVISOR')] },
 ];

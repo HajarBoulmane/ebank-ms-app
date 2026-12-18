@@ -31,6 +31,8 @@ public class SecurityConfig {
                                  "/h2-console/**", "/actuator/health/**").permitAll()
                 // droits appliqués côté serveur
                 .requestMatchers("/api/dashboard", "/api/dashboard/**").hasRole("ADVISOR")
+                .requestMatchers("/api/telegram/link/confirm", "/api/telegram/link/by-chat/*").hasRole("BOT")
+                .requestMatchers("/api/telegram/link-code", "/api/telegram/link").hasRole("CLIENT")
                 .requestMatchers(HttpMethod.POST, "/api/credits").hasRole("CLIENT")
                 .requestMatchers(HttpMethod.PUT, "/api/credits/*/decision").hasRole("ADVISOR")
                 .requestMatchers("/api/credits", "/api/credits/**").hasAnyRole("CLIENT", "ADVISOR")
