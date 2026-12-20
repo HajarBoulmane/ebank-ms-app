@@ -76,6 +76,8 @@ public class TelegramCreditFlow {
                 case "/link" -> link(chatId, argument(t));
                 case "/credit" -> startCredit(chatId);
                 case "/cancel" -> cancel(chatId);
+                case "/demandes" -> myRequests(chatId);
+                case "/statut" -> requestStatus(chatId, argument(t));
                 // @@COMMANDS-EXTENSION@@
                 default -> Reply.plain("Commande inconnue. Envoie /help pour voir ce que je sais faire.");
             });
@@ -224,6 +226,34 @@ public class TelegramCreditFlow {
                 : Reply.plain("Aucune saisie en cours.");
     }
 
+    private Reply myRequests(long chatId) {
+        try {
+            if (api.customerOf(String.valueOf(chatId)).isEmpty()) {
+                return notLinked();
+            }
+            return Reply.plain("📋 Tes demandes de crédit\n\n" + mcp.listMyCreditRequests(String.valueOf(chatId))
+                    + "\n\nDétail d'une demande : /statut RÉFÉRENCE");
+        } catch (RuntimeException e) {
+            log.error("Consultation impossible chatId={} : {}", chatId, e.toString());
+            return unavailable();
+        }
+    }
+
+    private Reply requestStatus(long chatId, String reference) {
+        if (reference.isBlank()) {
+            return Reply.plain("Envoie la référence de la demande, par exemple :\n/statut CR-2026-AB12CD34\n\nOu /demandes pour voir toutes tes demandes.");
+        }
+        try {
+            if (api.customerOf(String.valueOf(chatId)).isEmpty()) {
+                return notLinked();
+            }
+            return Reply.plain("🔎 " + mcp.creditRequestStatus(String.valueOf(chatId), reference));
+        } catch (RuntimeException e) {
+            log.error("Consultation impossible chatId={} : {}", chatId, e.toString());
+            return unavailable();
+        }
+    }
+
     // @@METHODS-EXTENSION@@
 
     // ------------------------------------------------------------------ textes
@@ -233,6 +263,8 @@ public class TelegramCreditFlow {
                 + "• /link CODE : associer ton compte Telegram à ton identité E-Bank "
                 + "(le code se génère dans l'application web, page « Telegram »)\n"
                 + "• /credit : déposer une demande de crédit\n"
+                + "• /demandes : voir mes demandes de crédit et leur statut\n"
+                + "• /statut RÉFÉRENCE : détail et décision d'une demande\n"
                 // @@HELP-EXTENSION@@
                 + "• /cancel : annuler la saisie en cours\n\n"
                 + "Tu peux aussi me poser des questions sur les clients et les comptes.";
