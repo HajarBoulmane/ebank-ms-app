@@ -244,13 +244,17 @@ Commandes : `/demandes` et `/statut CR-2026-XXXXXXXX`. Ces outils sont réservé
 
 **Telegram via MCP**
 
-<table>
-  <tr>
-    <td width="33%"><b>1. Code d'association (Angular)</b><br><img src="images/telegrame-code.png" alt="Code Telegram"></td>
-    <td width="33%"><b>2. <code>/link</code> : compte associé</b><br><img src="images/telegram-verif.png" alt="Association Telegram"></td>
-    <td width="33%"><b>3. <code>/credit</code> : récapitulatif, confirmation, référence</b><br><img src="images/telegram-credit-add.png" alt="Dépôt Telegram"></td>
-  </tr>
-</table>
+**1. Code d'association généré dans Angular (session authentifiée)**
+
+<img src="images/telegrame-code.png" alt="Code Telegram" width="650">
+
+**2. `/link CODE` : compte Telegram associé à l'identité E-Bank**
+
+<img src="images/telegram-verif.png" alt="Association Telegram" width="320">
+
+**3. `/credit` : récapitulatif, confirmation explicite, référence renvoyée**
+
+<img src="images/telegram-credit-add.png" alt="Dépôt Telegram" width="450">
 
 **Kafka**
 
