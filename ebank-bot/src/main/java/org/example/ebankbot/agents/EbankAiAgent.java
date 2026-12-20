@@ -4,6 +4,7 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.example.ebankbot.credit.CreditToolsFilter;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,11 +23,12 @@ public class EbankAiAgent {
                 .defaultSystem("""
                         Tu es un assistant qui répond aux questions de l'utilisateur
                          sur les clients et les comptes bancaires, en fonction du contexte fourni.
-                         Si aucun contexte n'est fourni, réponds : je ne sais pas.""")
+                         Si aucun contexte n'est fourni, réponds : je ne sais pas.
+                         Si l'utilisateur veut déposer une demande de crédit, dis-lui d'envoyer la commande /credit.""")
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory)
                         .build())
                 .defaultAdvisors(a -> a.param(ChatMemory.CONVERSATION_ID, "default"))
-                .defaultTools(tools)
+                .defaultTools(CreditToolsFilter.withoutCreditTools(tools))
                 .build();
     }
 

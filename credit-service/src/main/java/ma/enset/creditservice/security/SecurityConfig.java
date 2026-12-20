@@ -30,6 +30,8 @@ public class SecurityConfig {
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**",
                                  "/h2-console/**", "/actuator/health/**").permitAll()
                 // droits appliqués côté serveur
+                // l'outil MCP de dépôt n'est appelable que par le chatbot (compte de service)
+                .requestMatchers("/mcp", "/mcp/**").hasRole("BOT")
                 .requestMatchers("/api/dashboard", "/api/dashboard/**").hasRole("ADVISOR")
                 .requestMatchers("/api/telegram/link/confirm", "/api/telegram/link/by-chat/*").hasRole("BOT")
                 .requestMatchers("/api/telegram/link-code", "/api/telegram/link").hasRole("CLIENT")

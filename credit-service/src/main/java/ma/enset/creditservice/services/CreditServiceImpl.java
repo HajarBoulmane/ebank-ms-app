@@ -7,6 +7,7 @@ import ma.enset.creditservice.dtos.DecisionRequestDTO;
 import ma.enset.creditservice.entities.Credit;
 import ma.enset.creditservice.enums.Channel;
 import ma.enset.creditservice.enums.CreditStatus;
+import ma.enset.creditservice.events.CreditEventPublisher;
 import ma.enset.creditservice.exceptions.CreditAlreadyProcessedException;
 import ma.enset.creditservice.exceptions.CreditNotFoundException;
 import ma.enset.creditservice.exceptions.InvalidDecisionException;
@@ -26,6 +27,7 @@ import java.util.UUID;
 public class CreditServiceImpl implements CreditService {
     private CreditRepository creditRepository;
     private CreditMapper creditMapper;
+    private CreditEventPublisher eventPublisher;
 
     @Override
     public CreditResponseDTO submit(CreditRequestDTO creditRequestDTO) {
@@ -39,6 +41,7 @@ public class CreditServiceImpl implements CreditService {
         }
         credit.setCreatedAt(Instant.now());
         Credit saved = creditRepository.save(credit);
+        eventPublisher.publishCreated(saved);
         return creditMapper.fromEntity(saved);
     }
 
@@ -80,6 +83,7 @@ public class CreditServiceImpl implements CreditService {
         credit.setDecidedBy(decisionRequestDTO.getDecidedBy());
         credit.setDecidedAt(Instant.now());
         Credit saved = creditRepository.save(credit);
+        eventPublisher.publishDecided(saved);
         return creditMapper.fromEntity(saved);
     }
 }
